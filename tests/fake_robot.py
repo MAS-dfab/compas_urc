@@ -22,7 +22,7 @@ def _output_type(name):
         return 'INT32'
     if 'double_register' in name:
         return 'DOUBLE'
-    if name in ('actual_TCP_pose', 'actual_q'):
+    if name in ('actual_TCP_pose', 'actual_q', 'actual_TCP_force'):
         return 'VECTOR6D'
     if name == 'actual_digital_input_bits':
         return 'UINT64'
@@ -44,7 +44,9 @@ class FakeRobot(object):
         self.frequency = None
         self.inputs = {}
         self.outputs = {'runtime_state': 1, 'robot_status_bits': 3, 'actual_TCP_pose': [0.0] * 6,
-                        'actual_q': [0.1, -1.5, 1.5, -1.5, -1.5, 0.0], 'actual_digital_input_bits': 0}
+                        'actual_q': [0.1, -1.5, 1.5, -1.5, -1.5, 0.0], 'actual_digital_input_bits': 0,
+                        'actual_TCP_force': [0.0] * 6}
+        self.force_mode = None  # (task pose, axis, force, speed limit) while force mode is on
         self.executed_log = []
         self.scripts = []  # every uploaded script
         self.max_count = 0
@@ -225,6 +227,15 @@ class FakeRobot(object):
                         if bit == (params[1] > 0.5):
                             break
                         time.sleep(0.002)
+                elif code == driver.CODE_GET_FORCE:
+                    write_result(self.outputs['actual_TCP_force'], executed + 1)
+                elif code == driver.CODE_ZERO_FORCE_SENSOR:
+                    with self.lock:
+                        self.outputs['actual_TCP_force'] = [0.0] * 6
+                elif code == driver.CODE_FORCE_MODE:
+                    self.force_mode = (list(params[:6]), int(params[6]), params[7], params[8])
+                elif code == driver.CODE_END_FORCE_MODE:
+                    self.force_mode = None
                 elif code == driver.CODE_END:
                     running = False
                 state['ridx'] = (state['ridx'] + 1) % buffer_size

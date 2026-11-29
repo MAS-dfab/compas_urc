@@ -56,6 +56,10 @@ CODE_READ_DIGITAL = 12
 CODE_WAIT_RESUME = 13
 CODE_WAIT_DIGITAL_INPUT = 14
 CODE_PRINT_TEXT = 15  # nothing to do on the robot: the client sends the text when it is executed
+CODE_GET_FORCE = 16
+CODE_ZERO_FORCE_SENSOR = 17
+CODE_FORCE_MODE = 18
+CODE_END_FORCE_MODE = 19
 CODE_END = 99
 
 with open(os.path.join(os.path.dirname(__file__), "driver.script")) as _f:
@@ -105,6 +109,10 @@ def generate_driver_script(register_offset, batch_size, buffer_size):
         CODE_READ_DIGITAL=CODE_READ_DIGITAL,
         CODE_WAIT_RESUME=CODE_WAIT_RESUME,
         CODE_WAIT_DIGITAL_INPUT=CODE_WAIT_DIGITAL_INPUT,
+        CODE_GET_FORCE=CODE_GET_FORCE,
+        CODE_ZERO_FORCE_SENSOR=CODE_ZERO_FORCE_SENSOR,
+        CODE_FORCE_MODE=CODE_FORCE_MODE,
+        CODE_END_FORCE_MODE=CODE_END_FORCE_MODE,
         CODE_END=CODE_END,
     )
 

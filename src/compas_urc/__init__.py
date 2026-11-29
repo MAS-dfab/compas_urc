@@ -10,6 +10,9 @@ from .client import FutureResult
 from .client import TimeoutException
 from .client import URClient
 from .instructions import End
+from .instructions import EndForceMode
+from .instructions import ForceMode
+from .instructions import GetForce
 from .instructions import GetFrame
 from .instructions import GetJoints
 from .instructions import Motion
@@ -25,6 +28,7 @@ from .instructions import Tool
 from .instructions import WaitForDigitalInput
 from .instructions import WaitForResume
 from .instructions import WaitTime
+from .instructions import ZeroForceSensor
 
 __version__ = '0.1.0'
 
@@ -46,6 +50,10 @@ __all__ = [
     'GetFrame',
     'GetJoints',
     'ReadDigital',
+    'GetForce',
+    'ZeroForceSensor',
+    'ForceMode',
+    'EndForceMode',
     'WaitForResume',
     'WaitForDigitalInput',
     'End',

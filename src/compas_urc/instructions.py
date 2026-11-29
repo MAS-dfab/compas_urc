@@ -28,6 +28,10 @@ __all__ = [
     'GetFrame',
     'GetJoints',
     'ReadDigital',
+    'GetForce',
+    'ZeroForceSensor',
+    'ForceMode',
+    'EndForceMode',
     'WaitForResume',
     'WaitForDigitalInput',
     'End',
@@ -282,6 +286,81 @@ class ReadDigital(ReadInstruction):
 
     def read_state(self, state):
         return bool(state['actual_digital_input_bits'] >> self.io & 1)
+
+
+class GetForce(ReadInstruction):
+    """Returns the force and torque at the TCP: ``[Fx, Fy, Fz, Tx, Ty, Tz]``.
+
+    Force in N, torque in Nm, in the robot base coordinate system (as
+    ``get_tcp_force`` in URScript). Zero the sensor first with
+    :class:`ZeroForceSensor`, so the weight of the tool is not counted.
+
+    With ``immediate=True`` the value is read from the live robot state,
+    e.g. to watch the force while the robot moves or presses.
+    """
+    code = driver.CODE_GET_FORCE
+
+    def __init__(self, immediate=False):
+        super(GetForce, self).__init__(immediate=immediate)
+
+    def parse_result(self, values):
+        return list(values)
+
+    def read_state(self, state):
+        return list(state['actual_TCP_force'])
+
+
+class ZeroForceSensor(Instruction):
+    """Zeroes the force/torque sensor (``zero_ftsensor``, e-Series).
+
+    The robot must stand still and the tool must touch nothing, e.g. just
+    above the surface, before :class:`ForceMode` or reading :class:`GetForce`.
+    """
+    code = driver.CODE_ZERO_FORCE_SENSOR
+
+
+class ForceMode(Instruction):
+    """Makes the robot compliant along one axis and push with a force along it.
+
+    A simplified ``force_mode`` (type 2): along ``axis`` of the task frame the
+    robot moves until it pushes with ``force`` on what it touches, at most
+    ``speed_limit`` fast. The other axes follow the program as usual, so moves
+    sent while force mode is on can e.g. drag the tool sideways at constant
+    pressure. Force mode stays on until :class:`EndForceMode`.
+
+    If the tool touches nothing it keeps moving at ``speed_limit``: limit how
+    long force mode is on, e.g. with :class:`WaitTime`.
+
+    Parameters
+    ----------
+    frame : :class:`compas.geometry.Frame`
+        Task frame in millimeters, in the robot base coordinate system,
+        e.g. ``Frame.worldXY()`` to push along base z.
+    axis : str
+        ``'x'``, ``'y'`` or ``'z'``, the compliant axis of the task frame.
+    force : float
+        Force in N the robot applies to its environment along the axis,
+        e.g. -10 along base z presses down with 10 N.
+    speed_limit : float
+        Maximum TCP speed along the axis in mm/s.
+    """
+    code = driver.CODE_FORCE_MODE
+    AXES = {'x': 0, 'y': 1, 'z': 2}
+
+    def __init__(self, frame, axis, force, speed_limit):
+        if axis not in self.AXES:
+            raise ValueError("axis must be 'x', 'y' or 'z', got {!r}".format(axis))
+        if speed_limit <= 0:
+            raise ValueError('speed_limit must be positive')
+        super(ForceMode, self).__init__(frame_to_pose(frame) + [self.AXES[axis], force, speed_limit / 1000])
+        self.axis = axis
+        self.force = force
+        self.speed_limit = speed_limit
+
+
+class EndForceMode(Instruction):
+    """Ends force mode: all axes follow the program again."""
+    code = driver.CODE_END_FORCE_MODE
 
 
 class WaitForResume(Instruction):

@@ -140,7 +140,7 @@ class URClient(object):
         self._configure_for_controller(self.controller_version[:2])
 
         o = self.register_offset
-        outputs = (['runtime_state', 'actual_TCP_pose', 'actual_q', 'actual_digital_input_bits'] +
+        outputs = (['runtime_state', 'actual_TCP_pose', 'actual_q', 'actual_digital_input_bits', 'actual_TCP_force'] +
                    ['output_int_register_{}'.format(o + i) for i in range(6)] +
                    ['output_double_register_{}'.format(o + i) for i in range(driver.NUM_RESULTS)])
         inputs = (['input_int_register_{}'.format(o + i) for i in range(4 + self.batch_size)] +

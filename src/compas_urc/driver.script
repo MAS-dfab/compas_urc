@@ -144,6 +144,31 @@ def compas_urc_driver():
         end
         write_result([value, 0.0, 0.0, 0.0, 0.0, 0.0])
         expect_blend = False
+      elif c == {CODE_GET_FORCE}:
+        # force (N) and torque (Nm) at the TCP, in the base coordinate system
+        write_result(get_tcp_force())
+        expect_blend = False
+
+      # force
+      elif c == {CODE_ZERO_FORCE_SENSOR}:
+        # the robot must stand still and touch nothing
+        zero_ftsensor()
+        expect_blend = False
+      elif c == {CODE_FORCE_MODE}:
+        # compliant along one translation axis (b6 = 0, 1, 2) of the task frame,
+        # pushing with force b7 (N) at most b8 (m/s) fast; the other axes follow the program
+        axis = floor(b6[i])
+        selection = [0, 0, 0, 0, 0, 0]
+        wrench = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+        limits = [0.05, 0.05, 0.05, 0.17, 0.17, 0.17]
+        selection[axis] = 1
+        wrench[axis] = b7[i]
+        limits[axis] = b8[i]
+        force_mode(pose_at(i), selection, wrench, 2, limits)
+        expect_blend = False
+      elif c == {CODE_END_FORCE_MODE}:
+        end_force_mode()
+        expect_blend = False
 
       elif c == {CODE_END}:
         running = False

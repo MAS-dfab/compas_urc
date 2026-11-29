@@ -259,3 +259,13 @@ def test_print_text_is_sent_when_executed():
     ur.close(timeout=10)
     printed = [s for s in robot.scripts if s.startswith('sec compas_urc_print')]
     assert printed == ['sec compas_urc_print():\n  textmsg("layer \'1\' done")\nend\n']
+
+
+def test_all_print_text_messages_are_sent_before_close():
+    robot = FakeRobot()
+    ur = connect(robot)
+    for i in range(3):
+        ur.send(urc.PrintText('hello {}'.format(i)))
+    ur.close(timeout=10)
+    printed = [s for s in robot.scripts if s.startswith('sec compas_urc_print')]
+    assert len(printed) == 3
